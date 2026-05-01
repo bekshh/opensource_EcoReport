@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoReport — Report Environmental Violations</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark: #1a3a2a;
+    --green-mid: #2d6a4f;
+    --green-light: #52b788;
+    --green-pale: #b7e4c7;
+    --cream: #f4f1e8;
+    --earth: #8b6914;
+    --red-alert: #e63946;
+    --text: #1a1a1a;
+    --text-muted: #5a5a4a;
+    --card-bg: rgba(255,255,255,0.85);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Organic background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 20%, rgba(82,183,136,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 90% 80%, rgba(45,106,79,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(183,228,199,0.1) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(244,241,232,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(45,106,79,0.15);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    color: var(--green-dark);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .logo-dot {
+    width: 10px; height: 10px;
+    background: var(--green-light);
+    border-radius: 50%;
+    display: inline-block;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.7; }
+  }
+
+  nav ul {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  nav ul a {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
+  }
+
+  nav ul a:hover { color: var(--green-mid); }
+
+  .nav-btn {
+    background: var(--green-dark);
+    color: var(--cream) !important;
+    padding: 0.5rem 1.2rem;
+    border-radius: 100px;
+    transition: background 0.2s !important;
+  }
+
+  .nav-btn:hover { background: var(--green-mid) !important; color: white !important; }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 2.5rem 4rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(82,183,136,0.15);
+    border: 1px solid rgba(82,183,136,0.3);
+    color: var(--green-mid);
+    padding: 0.3rem 0.9rem;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    animation: fadeInUp 0.6s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    color: var(--green-dark);
+    max-width: 700px;
+    animation: fadeInUp 0.6s 0.1s ease both;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--green-light);
+  }
+
+  .hero-sub {
+    margin-top: 1.5rem;
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    max-width: 520px;
+    line-height: 1.7;
+    font-weight: 300;
+    animation: fadeInUp 0.6s 0.2s ease both;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    animation: fadeInUp 0.6s 0.3s ease both;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--green-dark);
+    color: var(--cream);
+    border: none;
+    padding: 0.85rem 2rem;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-primary:hover {
+    background: var(--green-mid);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(26,58,42,0.25);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--green-dark);
+    border: 1.5px solid rgba(26,58,42,0.25);
+    padding: 0.85rem 2rem;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--green-mid);
+    color: var(--green-mid);
+    transform: translateY(-2px);
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-top: 4rem;
+    animation: fadeInUp 0.6s 0.4s ease both;
+    flex-wrap: wrap;
+  }
+
+  .stat-item { display: flex; flex-direction: column; }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--green-dark);
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-top: 0.2rem;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* MAP SECTION */
+  .map-section {
+    position: relative;
+    z-index: 1;
+    padding: 2rem 2.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--green-light);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--green-dark);
+    margin-bottom: 1.5rem;
+  }
+
+  /* Fake interactive map */
+  .map-container {
+    background: var(--green-dark);
+    border-radius: 20px;
+    overflow: hidden;
+    height: 380px;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(26,58,42,0.2);
+  }
+
+  .map-bg {
+    width: 100%;
+    height: 100%;
+    background:
+      radial-gradient(ellipse at 30% 40%, rgba(82,183,136,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 70% 60%, rgba(82,183,136,0.1) 0%, transparent 50%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Grid lines for map feel */
+  .map-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(82,183,136,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(82,183,136,0.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .map-pin {
+    position: absolute;
+    cursor: pointer;
+    transform: translate(-50%, -100%);
+    animation: dropIn 0.5s ease both;
+  }
+
+  .map-pin:nth-child(2) { animation-delay: 0.1s; }
+  .map-pin:nth-child(3) { animation-delay: 0.2s; }
+  .map-pin:nth-child(4) { animation-delay: 0.3s; }
+  .map-pin:nth-child(5) { animation-delay: 0.4s; }
+  .map-pin:nth-child(6) { animation-delay: 0.5s; }
+
+  @keyframes dropIn {
+    from { opacity: 0; transform: translate(-50%, -130%); }
+    to { opacity: 1; transform: translate(-50%, -100%); }
+  }
+
+  .pin-icon {
+    width: 36px; height: 36px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    transition: transform 0.2s;
+  }
+
+  .map-pin:hover .pin-icon { transform: rotate(-45deg) scale(1.2); }
+
+  .pin-icon span {
+    transform: rotate(45deg);
+    font-size: 16px;
+  }
+
+  .pin-red .pin-icon { background: var(--red-alert); }
+  .pin-orange .pin-icon { background: #f4a261; }
+  .pin-yellow .pin-icon { background: #e9c46a; }
+  .pin-green .pin-icon { background: var(--green-light); }
+
+  .pin-pulse {
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    width: 44px; height: 44px;
+    border-radius: 50% 50% 50% 0;
+    opacity: 0.3;
+    animation: pinPulse 2s infinite;
+  }
+
+  .pin-red .pin-pulse { background: var(--red-alert); }
+  .pin-orange .pin-pulse { background: #f4a261; }
+
+  @keyframes pinPulse {
+    0%, 100% { transform: translateX(-50%) rotate(45deg) scale(1); opacity: 0.3; }
+    50% { transform: translateX(-50%) rotate(45deg) scale(1.5); opacity: 0; }
+  }
+
+  .map-tooltip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(5px);
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(8px);
+    border-radius: 10px;
+    padding: 0.6rem 0.9rem;
+    width: 160px;
+    font-size: 0.75rem;
+    color: var(--text);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .map-pin:hover .map-tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .tooltip-title { font-weight: 600; font-size: 0.8rem; color: var(--green-dark); }
+  .tooltip-loc { color: var(--text-muted); font-size: 0.7rem; margin-top: 2px; }
+
+  .map-legend {
+    position: absolute;
+    bottom: 1rem;
+    right: 1rem;
+    background: rgba(26,58,42,0.8);
+    backdrop-filter: blur(8px);
+    border-radius: 12px;
+    padding: 0.8rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+    color: rgba(244,241,232,0.8);
+  }
+
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .map-counter {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    background: rgba(26,58,42,0.8);
+    backdrop-filter: blur(8px);
+    border-radius: 12px;
+    padding: 0.6rem 1rem;
+    color: var(--cream);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+  }
+
+  .counter-num {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--green-pale);
+  }
+
+  /* REPORT FORM */
+  .report-section {
+    position: relative;
+    z-index: 1;
+    padding: 3rem 2.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  @media (max-width: 768px) {
+    .two-col { grid-template-columns: 1fr; }
+    .hero-stats { gap: 1.5rem; }
+  }
+
+  .form-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(82,183,136,0.2);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 8px 32px rgba(26,58,42,0.08);
+  }
+
+  .form-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--green-dark);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .form-group { margin-bottom: 1.1rem; }
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: rgba(244,241,232,0.6);
+    border: 1.5px solid rgba(82,183,136,0.2);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--green-light);
+    box-shadow: 0 0 0 3px rgba(82,183,136,0.15);
+  }
+
+  textarea { resize: vertical; min-height: 100px; }
+
+  .severity-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
+
+  .severity-btn {
+    padding: 0.6rem;
+    border-radius: 8px;
+    border: 1.5px solid rgba(82,183,136,0.2);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .severity-btn.low { color: var(--green-light); }
+  .severity-btn.medium { color: #f4a261; }
+  .severity-btn.high { color: var(--red-alert); }
+
+  .severity-btn.active.low { background: rgba(82,183,136,0.15); border-color: var(--green-light); }
+  .severity-btn.active.medium { background: rgba(244,162,97,0.15); border-color: #f4a261; }
+  .severity-btn.active.high { background: rgba(230,57,70,0.15); border-color: var(--red-alert); }
+
+  .upload-area {
+    border: 2px dashed rgba(82,183,136,0.3);
+    border-radius: 10px;
+    padding: 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(82,183,136,0.03);
+  }
+
+  .upload-area:hover {
+    border-color: var(--green-light);
+    background: rgba(82,183,136,0.07);
+  }
+
+  .upload-icon { font-size: 1.8rem; margin-bottom: 0.4rem; }
+  .upload-text { font-size: 0.8rem; color: var(--text-muted); }
+
+  .submit-btn {
+    width: 100%;
+    background: var(--green-dark);
+    color: var(--cream);
+    border: none;
+    padding: 1rem;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    margin-top: 0.5rem;
+    letter-spacing: 0.03em;
+  }
+
+  .submit-btn:hover {
+    background: var(--green-mid);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(26,58,42,0.25);
+  }
+
+  /* RECENT REPORTS */
+  .reports-list { display: flex; flex-direction: column; gap: 0.8rem; }
+
+  .report-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(82,183,136,0.15);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    transition: all 0.2s;
+    cursor: pointer;
+    animation: fadeInUp 0.4s ease both;
+  }
+
+  .report-card:hover {
+    border-color: rgba(82,183,136,0.3);
+    transform: translateX(4px);
+    box-shadow: 0 4px 16px rgba(26,58,42,0.08);
+  }
+
+  .report-badge {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .badge-red { background: rgba(230,57,70,0.12); }
+  .badge-orange { background: rgba(244,162,97,0.12); }
+  .badge-yellow { background: rgba(233,196,106,0.12); }
+  .badge-green { background: rgba(82,183,136,0.12); }
+
+  .report-info { flex: 1; min-width: 0; }
+
+  .report-title-text {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--green-dark);
+    margin-bottom: 0.25rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .report-meta {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+
+  .report-status {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 100px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .status-new { background: rgba(230,57,70,0.1); color: var(--red-alert); }
+  .status-review { background: rgba(244,162,97,0.1); color: #f4a261; }
+  .status-resolved { background: rgba(82,183,136,0.1); color: var(--green-mid); }
+
+  /* SDG SECTION */
+  .sdg-section {
+    position: relative;
+    z-index: 1;
+    padding: 3rem 2.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .sdg-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 700px) {
+    .sdg-cards { grid-template-columns: 1fr; }
+  }
+
+  .sdg-card {
+    border-radius: 16px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sdg-card::before {
+    content: attr(data-num);
+    position: absolute;
+    bottom: -10px;
+    right: -5px;
+    font-family: 'Syne', sans-serif;
+    font-size: 5rem;
+    font-weight: 800;
+    opacity: 0.08;
+    color: white;
+    line-height: 1;
+  }
+
+  .sdg-3 { background: linear-gradient(135deg, #4c9f38, #3a7d28); }
+  .sdg-13 { background: linear-gradient(135deg, #3f7e44, #2d5a31); }
+  .sdg-15 { background: linear-gradient(135deg, #56c02b, #3d8b1e); }
+
+  .sdg-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
+  .sdg-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: white;
+    line-height: 1.3;
+  }
+
+  .sdg-desc {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.75);
+    margin-top: 0.6rem;
+    line-height: 1.5;
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 3rem 2rem 2rem;
+    border-top: 1px solid rgba(82,183,136,0.15);
+    margin-top: 2rem;
+  }
+
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--green-dark);
+    margin-bottom: 0.5rem;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    margin: 1rem 0;
+    flex-wrap: wrap;
+  }
+
+  .footer-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--green-mid); }
+
+  .footer-bottom {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+  }
+
+  .license-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: rgba(82,183,136,0.1);
+    border: 1px solid rgba(82,183,136,0.2);
+    color: var(--green-mid);
+    padding: 0.25rem 0.7rem;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    margin-top: 0.5rem;
+  }
+
+  /* SUCCESS TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--green-dark);
+    color: var(--cream);
+    padding: 1rem 1.5rem;
+    border-radius: 14px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    box-shadow: 0 12px 40px rgba(26,58,42,0.3);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <span class="logo-dot"></span>
+    EcoReport
+  </div>
+  <ul>
+    <li><a href="#map">Map</a></li>
+    <li><a href="#report">Report</a></li>
+    <li><a href="#sdg">SDGs</a></li>
+    <li><a href="https://github.com/ecoreport/ecoreport" target="_blank" class="nav-btn">GitHub ↗</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">🌿 Open Source · DPG Aligned · SDG 13</div>
+  <h1>Report. Map.<br><em>Fix</em> Our Planet.</h1>
+  <p class="hero-sub">EcoReport is a free, open-source platform where citizens report environmental violations — pollution, illegal dumps, water contamination — pinned on a public map for everyone to see and act on.</p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="document.getElementById('report').scrollIntoView({behavior:'smooth'})">📍 Submit a Report</button>
+    <button class="btn-secondary" onclick="document.getElementById('map').scrollIntoView({behavior:'smooth'})">🗺 View Map</button>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <span class="stat-num" id="counter-reports">0</span>
+      <span class="stat-label">Reports Filed</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" id="counter-resolved">0</span>
+      <span class="stat-label">Issues Resolved</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num" id="counter-cities">0</span>
+      <span class="stat-label">Cities Covered</span>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section class="map-section" id="map">
+  <div class="section-label">Live Data</div>
+  <div class="section-title">Environmental Incidents Map</div>
+  <div class="map-container">
+    <div class="map-bg">
+
+      <div class="map-counter">
+        <div class="counter-num">247</div>
+        Active Reports
+      </div>
+
+      <!-- Pins -->
+      <div class="map-pin pin-red" style="left:22%;top:35%">
+        <div class="pin-pulse"></div>
+        <div class="pin-icon"><span>🏭</span></div>
+        <div class="map-tooltip">
+          <div class="tooltip-title">Industrial Discharge</div>
+          <div class="tooltip-loc">📍 Almaty, KZ · 2h ago</div>
+        </div>
+      </div>
+
+      <div class="map-pin pin-red" style="left:65%;top:25%">
+        <div class="pin-pulse"></div>
+        <div class="pin-icon"><span>☣️</span></div>
+        <div class="map-tooltip">
+          <div class="tooltip-title">Chemical Spill</div>
+          <div class="tooltip-loc">📍 Shymkent, KZ · 5h ago</div>
+        </div>
+      </div>
+
+      <div class="map-pin pin-orange" style="left:40%;top:55%">
+        <div class="pin-icon"><span>🗑️</span></div>
+        <div class="map-tooltip">
+          <div class="tooltip-title">Illegal Dumping</div>
+          <div class="tooltip-loc">📍 Nur-Sultan, KZ · 1d ago</div>
+        </div>
+      </div>
+
+      <div class="map-pin pin-orange" style="left:78%;top:60%">
+        <div class="pin-icon"><span>💧</span></div>
+        <div class="map-tooltip">
+          <div class="tooltip-title">Water Contamination</div>
+          <div class="tooltip-loc">📍 Karaganda, KZ · 2d ago</div>
+        </div>
+      </div>
+
+      <div class="map-pin pin-yellow" style="left:55%;top:42%">
+        <div class="pin-icon"><span>💨</span></div>
+        <div class="map-tooltip">
+          <div class="tooltip-title">Air Pollution</div>
+          <div class="tooltip-loc">📍 Ust-Kamenogorsk · 3d ago</div>
+        </div>
+      </div>
+
+      <div class="map-pin pin-green" style="left:30%;top:68%">
+        <div class="pin-icon"><span>✅</span></div>
+        <div class="map-tooltip">
+          <div class="tooltip-title">Resolved: Dump Cleared</div>
+          <div class="tooltip-loc">📍 Taraz, KZ · resolved</div>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="map-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#e63946"></div> Critical</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f4a261"></div> Moderate</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#e9c46a"></div> Low</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#52b788"></div> Resolved</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- REPORT FORM + RECENT -->
+<section class="report-section" id="report">
+  <div class="section-label">Take Action</div>
+  <div class="section-title">Submit a Report</div>
+  <div class="two-col">
+
+    <!-- Form -->
+    <div class="form-card">
+      <div class="form-title">📍 New Incident Report</div>
+
+      <div class="form-group">
+        <label>Violation Type</label>
+        <select id="type-select">
+          <option value="">Select type...</option>
+          <option>🗑️ Illegal Dumping</option>
+          <option>💧 Water Contamination</option>
+          <option>🏭 Industrial Discharge</option>
+          <option>💨 Air Pollution</option>
+          <option>☣️ Chemical Spill</option>
+          <option>🌿 Deforestation</option>
+          <option>🔊 Noise Pollution</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Location</label>
+        <input type="text" placeholder="City, street or coordinates..." id="location-input">
+      </div>
+
+      <div class="form-group">
+        <label>Severity Level</label>
+        <div class="severity-group">
+          <button class="severity-btn low" onclick="setSeverity(this,'low')">🟢 Low</button>
+          <button class="severity-btn medium active" onclick="setSeverity(this,'medium')">🟡 Medium</button>
+          <button class="severity-btn high" onclick="setSeverity(this,'high')">🔴 High</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea placeholder="Describe what you observed — the more detail, the better..." id="desc-input"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Attach Photo (optional)</label>
+        <div class="upload-area" onclick="this.querySelector('input').click()">
+          <div class="upload-icon">📷</div>
+          <div class="upload-text">Click to upload or drag & drop<br><small>JPG, PNG, WEBP up to 10MB</small></div>
+          <input type="file" accept="image/*" style="display:none" onchange="handleUpload(this)">
+        </div>
+      </div>
+
+      <button class="submit-btn" onclick="submitReport()">Submit Report →</button>
+    </div>
+
+    <!-- Recent reports -->
+    <div>
+      <div class="form-title" style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:var(--green-dark);margin-bottom:1rem;">📋 Recent Reports</div>
+      <div class="reports-list" id="reports-list">
+
+        <div class="report-card">
+          <div class="report-badge badge-red">🏭</div>
+          <div class="report-info">
+            <div class="report-title-text">Industrial wastewater discharge</div>
+            <div class="report-meta">
+              <span>📍 Almaty</span>
+              <span>⏱ 2 hours ago</span>
+            </div>
+          </div>
+          <span class="report-status status-new">New</span>
+        </div>
+
+        <div class="report-card">
+          <div class="report-badge badge-orange">🗑️</div>
+          <div class="report-info">
+            <div class="report-title-text">Large illegal dump near river</div>
+            <div class="report-meta">
+              <span>📍 Shymkent</span>
+              <span>⏱ 5 hours ago</span>
+            </div>
+          </div>
+          <span class="report-status status-review">In Review</span>
+        </div>
+
+        <div class="report-card">
+          <div class="report-badge badge-orange">💧</div>
+          <div class="report-info">
+            <div class="report-title-text">Foam and discoloration in canal</div>
+            <div class="report-meta">
+              <span>📍 Karaganda</span>
+              <span>⏱ 1 day ago</span>
+            </div>
+          </div>
+          <span class="report-status status-review">In Review</span>
+        </div>
+
+        <div class="report-card">
+          <div class="report-badge badge-yellow">💨</div>
+          <div class="report-info">
+            <div class="report-title-text">Smoke from unregistered factory</div>
+            <div class="report-meta">
+              <span>📍 Nur-Sultan</span>
+              <span>⏱ 2 days ago</span>
+            </div>
+          </div>
+          <span class="report-status status-review">In Review</span>
+        </div>
+
+        <div class="report-card">
+          <div class="report-badge badge-green">✅</div>
+          <div class="report-info">
+            <div class="report-title-text">Illegal dump — cleared by city</div>
+            <div class="report-meta">
+              <span>📍 Taraz</span>
+              <span>⏱ 4 days ago</span>
+            </div>
+          </div>
+          <span class="report-status status-resolved">Resolved</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SDG SECTION -->
+<section class="sdg-section" id="sdg">
+  <div class="section-label">UN Sustainable Development Goals</div>
+  <div class="section-title">Our SDG Alignment</div>
+  <div class="sdg-cards">
+    <div class="sdg-card sdg-3" data-num="3">
+      <div class="sdg-num">SDG 3</div>
+      <div class="sdg-name">Good Health & Well-Being</div>
+      <div class="sdg-desc">Reducing environmental pollutants protects community health and reduces disease burden.</div>
+    </div>
+    <div class="sdg-card sdg-13" data-num="13">
+      <div class="sdg-num">SDG 13</div>
+      <div class="sdg-name">Climate Action</div>
+      <div class="sdg-desc">Documenting emissions and environmental violations contributes to climate accountability.</div>
+    </div>
+    <div class="sdg-card sdg-15" data-num="15">
+      <div class="sdg-num">SDG 15</div>
+      <div class="sdg-name">Life on Land</div>
+      <div class="sdg-desc">Protecting ecosystems from illegal dumping and pollution preserves biodiversity.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">🌿 EcoReport</div>
+  <div class="footer-links">
+    <a href="#">About</a>
+    <a href="#">API Docs</a>
+    <a href="#">Contributing</a>
+    <a href="#">GitHub</a>
+    <a href="#">Privacy</a>
+  </div>
+  <div class="footer-bottom">Open Source · Built for the planet · DPG Aligned</div>
+  <div><span class="license-badge">⚖️ MIT License</span></div>
+</footer>
+
+<div class="toast" id="toast">✅ Report submitted! Thank you for protecting our planet.</div>
+
+<script>
+  // Animate counters
+  function animateCounter(id, target, duration) {
+    const el = document.getElementById(id);
+    let start = 0;
+    const step = target / (duration / 16);
+    const timer = setInterval(() => {
+      start += step;
+      if (start >= target) { el.textContent = target; clearInterval(timer); return; }
+      el.textContent = Math.floor(start);
+    }, 16);
+  }
+
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      animateCounter('counter-reports', 247, 1500);
+      animateCounter('counter-resolved', 89, 1500);
+      animateCounter('counter-cities', 12, 1000);
+    }, 600);
+  });
+
+  // Severity selector
+  function setSeverity(btn, level) {
+    document.querySelectorAll('.severity-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // File upload feedback
+  function handleUpload(input) {
+    if (input.files[0]) {
+      const area = input.closest('.upload-area');
+      area.querySelector('.upload-text').innerHTML = `✅ ${input.files[0].name}`;
+    }
+  }
+
+  // Submit report
+  function submitReport() {
+    const type = document.getElementById('type-select').value;
+    const location = document.getElementById('location-input').value;
+    const desc = document.getElementById('desc-input').value;
+
+    if (!type || !location) {
+      alert('Please fill in the violation type and location.');
+      return;
+    }
+
+    // Add to list
+    const list = document.getElementById('reports-list');
+    const icons = {'🗑️ Illegal Dumping':'🗑️','💧 Water Contamination':'💧','🏭 Industrial Discharge':'🏭','💨 Air Pollution':'💨','☣️ Chemical Spill':'☣️','🌿 Deforestation':'🌿','🔊 Noise Pollution':'🔊'};
+    const icon = icons[type] || '⚠️';
+
+    const card = document.createElement('div');
+    card.className = 'report-card';
+    card.style.animationDelay = '0s';
+    card.innerHTML = `
+      <div class="report-badge badge-red">${icon}</div>
+      <div class="report-info">
+        <div class="report-title-text">${type.split(' ').slice(1).join(' ')}</div>
+        <div class="report-meta"><span>📍 ${location}</span><span>⏱ just now</span></div>
+      </div>
+      <span class="report-status status-new">New</span>
+    `;
+    list.insertBefore(card, list.firstChild);
+
+    // Reset form
+    document.getElementById('type-select').value = '';
+    document.getElementById('location-input').value = '';
+    document.getElementById('desc-input').value = '';
+
+    // Update counter
+    const el = document.getElementById('counter-reports');
+    el.textContent = parseInt(el.textContent) + 1;
+
+    // Show toast
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3500);
+  }
+</script>
+</body>
+</html>
